@@ -20,7 +20,7 @@ BaekjoonHub, CodeTree GitHub 연동, 그리고 LeetCode/NeetCode 동기화 파�
 
 | 플랫폼 | 문제 수 |
 | --- | ---: |
-| BOJ | 354 |
+| BOJ | 355 |
 | Programmers | 312 |
 | CodeTree | 6 |
 | LeetCode / NeetCode | 28 |
