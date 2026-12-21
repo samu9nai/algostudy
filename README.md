@@ -1,8 +1,21 @@
 # algostudy
 
-알고리즘 문제 풀이를 플랫폼별로 자동 백업하고 정리하는 저장소입니다.
+알고리즘 문제 풀이를 플랫폼별로 자동 백업하고, 로컬(`workspace/`)에서 빠르게 코드를 작성·실행하는 저장소입니다.
 
 BaekjoonHub, CodeTree GitHub 연동, 그리고 LeetCode/NeetCode 동기화 파이프라인을 함께 사용합니다. 각 문제 폴더에는 문제별 `README.md`와 제출 코드가 저장됩니다.
+
+## 💻 로컬 메모장 (`workspace/` & `./run`)
+
+`workspace/`는 `.gitignore` 처리되어 있어 Zed에서 자유롭게 코드를 쓰고 테스트할 수 있습니다.
+
+```bash
+./run          # workspace/main.py 실행 (input.txt 입력, output.txt 있으면 비교)
+./run java     # workspace/Main.java 컴파일(Java 11) 및 실행
+./run new      # workspace/를 templates/ 기준으로 초기화
+./run sync     # Chrome 백준허브 원격 커밋 동기화 (git pull --rebase)
+```
+
+Zed에서는 `Alt+R`(현재 파일 실행), `Alt+Y`(백준허브 동기화)로 바로 실행할 수 있습니다.
 
 ## 📚 플랫폼
 
@@ -16,7 +29,7 @@ BaekjoonHub, CodeTree GitHub 연동, 그리고 LeetCode/NeetCode 동기화 파�
 ## 🧭 현재 스냅샷
 
 <!-- STATS:START -->
-2026년 12월 19일 기준입니다.
+2026년 12월 21일 기준입니다.
 
 | 플랫폼 | 문제 수 |
 | --- | ---: |
@@ -29,6 +42,11 @@ BaekjoonHub, CodeTree GitHub 연동, 그리고 LeetCode/NeetCode 동기화 파�
 ## 🗂️ 폴더 구조
 
 ```text
+run                 # 로컬 실행 스크립트 (py / java / new / sync)
+templates/          # main.py, Main.java 기본 템플릿
+workspace/          # 로컬 풀이 메모장 (.gitignore)
+.zed/               # Zed 프로젝트 설정 & 태스크
+
 백준/
   Bronze/
   Silver/
@@ -74,16 +92,6 @@ Only in LeetCode/
     0841-keys-and-rooms.java
 ```
 
-동기화가 끝나면 이 저장소에는 아래처럼 정리됩니다.
-
-```text
-LeetCode/
-  Medium/
-    0841. Keys and Rooms/
-      README.md
-      solution.java
-```
-
 ## 📝 LeetCode README 생성 기준
 
 LeetCode 문제별 README는 템플릿 기반으로 생성됩니다.
@@ -91,7 +99,7 @@ LeetCode 문제별 README는 템플릿 기반으로 생성됩니다.
 - 문제 번호, 제목, 난이도, 태그, 링크를 정리합니다.
 - 예제 입력/출력과 제약 조건을 가능한 범위에서 파싱합니다.
 - 문제 설명은 가능한 경우 LeetCode/NeetCode에서 가져와 Markdown으로 보관합니다.
-- 핵심 아이디어, 구현 흐름, 주의할 점, 복잡도 섹션은 Gemini API가 있으면 `gemini-3.1-flash-lite`로 한국어 분석을 생성합니다.
+- 핵심 아이디어, 구현 흐름, 주의할 점, 복잡도 섹션은 Gemini API가 있으면 `gemini-helium`(한도 초과 시 `gemini-3.8-flash` → `gemini-3.5-flash-lite` 자동 폴백)으로 한국어 분석을 생성합니다.
 - Gemini API를 사용할 수 없거나 quota가 막히면 기존 로컬 fallback 분석으로 생성합니다.
 - 생성된 AI 분석은 README 숨김 marker로 캐시되어 문제 설명 또는 풀이 코드가 바뀔 때만 다시 생성됩니다.
 - 제출 코드는 `solution.<ext>` 형식으로 저장합니다.

@@ -1,0 +1,16 @@
+{
+  "file_scan_inclusions": [
+    "...",
+    "workspace/main.py",
+    "workspace/Main.java",
+    "workspace/input.txt",
+    "workspace/output.txt"
+  ],
+  "file_scan_exclusions": [
+    "...",
+    "workspace/.build/**",
+    "**/__pycache__/**",
+    "**/.ruff_cache/**",
+    "**/.DS_Store"
+  ]
+}

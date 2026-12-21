@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# 사용법
+#   ./run          workspace/main.py를 input.txt로 실행한다 (기본: py)
+#   ./run py       workspace/main.py를 input.txt로 실행한다
+#   ./run java     workspace/Main.java를 Java 11 기준으로 컴파일 후 실행한다
+#   ./run new      workspace/를 템플릿으로 초기화한다
+#   ./run sync     백준허브 원격 커밋을 로컬에 동기화한다 (git pull --rebase)
+set -uo pipefail
+cd "$(dirname "$0")"
+
+JAVA_RELEASE=11
+TIMEOUT_SEC="${TIMEOUT_SEC:-3}"
+
+mkdir -p workspace
+[ -f workspace/main.py ] || cp templates/main.py workspace/main.py
+[ -f workspace/Main.java ] || cp templates/Main.java workspace/Main.java
+[ -f workspace/input.txt ] || : > workspace/input.txt
+[ -f workspace/output.txt ] || : > workspace/output.txt
+
+find_jdk_bin() {
+  if [ -n "${JAVA_HOME:-}" ] && "$JAVA_HOME/bin/java" -version >/dev/null 2>&1; then
+    echo "$JAVA_HOME/bin"
+    return 0
+  fi
+  for dir in /opt/homebrew/opt/openjdk/bin /opt/homebrew/opt/openjdk@*/bin /usr/local/opt/openjdk*/bin; do
+    if [ -x "$dir/java" ] && "$dir/java" -version >/dev/null 2>&1; then
+      echo "$dir"
+      return 0
+    fi
+  done
+  if command -v java >/dev/null 2>&1 && java -version >/dev/null 2>&1; then
+    dirname "$(command -v java)"
+    return 0
+  fi
+  echo "사용 가능한 JDK를 찾지 못했습니다." >&2
+  return 1
+}
+
+action="${1:-py}"
+case "$action" in
+  py)
+    cmd=(python3 -W ignore workspace/main.py)
+    ;;
+  java)
+    jdk_bin="$(find_jdk_bin)" || exit 1
+    mkdir -p workspace/.build
+    "$jdk_bin/javac" --release "$JAVA_RELEASE" -encoding UTF-8 -d workspace/.build workspace/Main.java || {
+      echo "== 컴파일 에러"
+      exit 1
+    }
+    cmd=("$jdk_bin/java" -Xss512m -Dfile.encoding=UTF-8 -cp workspace/.build Main)
+    ;;
+  new)
+    cp templates/main.py templates/Main.java workspace/
+    : > workspace/input.txt
+    : > workspace/output.txt
+    echo "== 템플릿으로 초기화했습니다."
+    exit 0
+    ;;
+  sync)
+    git pull --rebase --autostash origin main
+    exit $?
+    ;;
+  *)
+    echo "사용법: ./run [py | java | new | sync]" >&2
+    exit 2
+    ;;
+esac
+
+actual=$(mktemp)
+trap 'rm -f "$actual"' EXIT
+
+TIMEFORMAT="== 실행 시간 %Rs"
+if command -v timeout >/dev/null 2>&1; then
+  time timeout "$TIMEOUT_SEC" "${cmd[@]}" < workspace/input.txt > "$actual"
+else
+  time "${cmd[@]}" < workspace/input.txt > "$actual"
+fi
+status=$?
+
+cat "$actual"
+if [ $status -eq 124 ]; then
+  echo "== 시간 초과 (${TIMEOUT_SEC}s)"
+  exit 124
+elif [ $status -ne 0 ]; then
+  echo "== 런타임 에러 (종료 코드 $status)"
+  exit $status
+fi
+
+[ -s workspace/output.txt ] || exit 0
+
+normalize() {
+  awk '{ sub(/[ \t\r]+$/, ""); line[NR] = $0 } END { n = NR; while (n > 0 && line[n] == "") n--; for (i = 1; i <= n; i++) print line[i] }' "$1"
+}
+
+if diff <(normalize workspace/output.txt) <(normalize "$actual") > /dev/null; then
+  echo "== 맞았습니다"
+else
+  echo "== 틀렸습니다 (< 기대 출력, > 실제 출력)"
+  diff <(normalize workspace/output.txt) <(normalize "$actual")
+  exit 1
+fi

@@ -60,3 +60,17 @@ out/
 # Virtual machine crash logs
 hs_err_pid*
 replay_pid*
+
+### Python
+__pycache__/
+*.py[cod]
+*$py.class
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+### Coding Test Local Workspace (scratchpad)
+workspace/
+.build/

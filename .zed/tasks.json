@@ -1,0 +1,45 @@
+[
+  {
+    "label": "Run Current File",
+    "command": "bash",
+    "args": [
+      "-c",
+      "if [ \"$ZED_FILENAME\" = \"Main.java\" ]; then ./run java; else ./run py; fi"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never"
+  },
+  {
+    "label": "Run Python",
+    "command": "./run",
+    "args": ["py"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never"
+  },
+  {
+    "label": "Reset Workspace",
+    "command": "./run",
+    "args": ["new"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never"
+  },
+  {
+    "label": "Sync BaekjoonHub",
+    "command": "./run",
+    "args": ["sync"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "hide": "never"
+  }
+]
