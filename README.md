@@ -33,7 +33,7 @@ Zed에서는 `Alt+R`(현재 파일 실행), `Alt+Y`(백준허브 동기화)로 �
 
 | 플랫폼 | 문제 수 |
 | --- | ---: |
-| BOJ | 382 |
+| BOJ | 386 |
 | Programmers | 312 |
 | CodeTree | 6 |
 | LeetCode / NeetCode | 28 |
